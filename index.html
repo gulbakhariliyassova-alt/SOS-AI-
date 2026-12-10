@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS AI — Помощь рядом</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f6fa;color:#17243a;
+}
+header{
+ background:#fff;padding:20px 7%;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #e5eaf0;
+}
+.logo{font-size:25px;font-weight:800;color:#d9273e}
+.logo span{color:#26364d}
+.lang{padding:9px;border-radius:9px;border:1px solid #ddd;background:white}
+main{max-width:850px;margin:35px auto;padding:0 20px}
+h1{font-size:36px;margin-bottom:10px}
+.subtitle{color:#657287;line-height:1.6}
+.emergency{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap;
+ background:#fff0f0;border:1px solid #ffd5d5;
+ padding:22px;border-radius:18px;margin:25px 0;
+}
+.emergency h2{margin:0 0 7px;color:#c92339}
+.emergency p{margin:0;color:#6c5960}
+.call{
+ background:#d9273e;color:white;text-decoration:none;
+ padding:17px 30px;border-radius:12px;
+ font-size:22px;font-weight:bold;
+}
+.assistant{
+ background:white;padding:25px;border-radius:20px;
+ box-shadow:0 5px 25px #182b4210;
+}
+.assistant h2{margin-top:0}
+.chat{
+ min-height:180px;max-height:350px;overflow-y:auto;
+ background:#f6f8fb;border-radius:12px;
+ padding:15px;margin:15px 0;
+}
+.message{padding:12px 15px;border-radius:12px;
+ margin:9px 0;line-height:1.5;white-space:pre-line}
+.bot{background:#e6edf7}
+.user{background:#dcefe9;margin-left:20%}
+.input-area{display:flex;gap:9px}
+input{
+ min-width:0;flex:1;padding:15px;
+ border:1px solid #dce2eb;border-radius:10px;
+ font-size:16px;
+}
+button{
+ cursor:pointer;border:0;border-radius:10px;
+ padding:14px 17px;font-size:16px;
+}
+.send{background:#263c59;color:white}
+.mic{background:#e9eef6}
+.note{font-size:13px;color:#7b8797;line-height:1.5;margin-top:18px}
+footer{text-align:center;padding:30px;color:#8792a2;font-size:13px}
+@media(max-width:550px){
+ h1{font-size:29px}
+ .emergency{align-items:flex-start}
+ .call{width:100%;text-align:center}
+ .assistant{padding:17px}
+ .input-area{flex-wrap:wrap}
+ input{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SOS <span>AI</span></div>
+ <select class="lang" id="language" onchange="changeLang()">
+  <option value="ru">Русский</option>
+  <option value="kz">Қазақша</option>
+ </select>
+</header>
+
+<main>
+ <h1 id="heading">Помощь рядом. Всегда.</h1>
+ <p class="subtitle" id="subtitle">
+  Опишите, что произошло. SOS AI поможет сориентироваться
+  и подскажет безопасные первые действия.
+ </p>
+
+ <section class="emergency">
+  <div>
+   <h2 id="urgent">Нужна срочная помощь?</h2>
+   <p id="urgentText">Не теряйте время. Позвоните в экстренную службу.</p>
+  </div>
+  <a class="call" href="tel:112">112</a>
+ </section>
+
+ <section class="assistant">
+  <h2 id="assistantTitle">ИИ-помощник SOS AI</h2>
+  <p id="question">Что случилось? Опишите ситуацию:</p>
+
+  <div class="chat" id="chat">
+   <div class="message bot" id="welcome">
+    Здравствуйте! Я SOS AI. Опишите вашу ситуацию, и я предложу безопасные первые действия.
+   </div>
+  </div>
+
+  <div class="input-area">
+   <input id="userInput" type="text"
+    placeholder="Напишите, что произошло..."
+    onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="mic" onclick="voiceInput()" title="Голосовой ввод">🎙️</button>
+   <button class="send" onclick="sendMessage()" id="sendButton">Отправить</button>
+  </div>
+
+  <p class="note" id="disclaimer">
+   SOS AI предоставляет информационные подсказки и не заменяет
+   экстренные службы, врачей и специалистов. При непосредственной
+   опасности звоните 112.
+  </p>
+ </section>
+</main>
+
+<footer>©️ 2026 SOS AI · Помощь начинается с первого шага</footer>
+
+<script>
+const translations = {
+ ru:{
+ heading:"Помощь рядом. Всегда.",
+ subtitle:"Опишите, что произошло. SOS AI поможет сориентироваться и подскажет безопасные первые действия.",
+ urgent:"Нужна срочная помощь?",
+ urgentText:"Не теряйте время. Позвоните в экстренную службу.",
+ assistant:"ИИ-помощник SOS AI",
+ question:"Что случилось? Опишите ситуацию:",
+ placeholder:"Напишите, что произошло...",
+ send:"Отправить",
+ welcome:"Здравствуйте! Я SOS AI. Опишите вашу ситуацию, и я предложу безопасные первые действия.",
+ disclaimer:"SOS AI предоставляет информационные подсказки и не заменяет экстренные службы, врачей и специалистов. При непосредственной опасности звоните 112.",
+ error:"Не удалось распознать голос. Попробуйте ещё раз.",
+ answers:{
+ fire:"Немедленно покиньте здание, не пользуйтесь лифтом. Если выход отрезан огнём, закройте дверь, сообщите спасателям о своём местоположении и звоните 112.",
+ gas:"Не включайте свет и электроприборы, не зажигайте огонь. Если это безопасно, выйдите из помещения и позвоните 112 снаружи.",
+ accident:"Обеспечьте собственную безопасность. Вызовите 112, сообщите место происшествия и количество пострадавших. Не перемещайте пострадавших без необходимости, особенно при подозрении на травму позвоночника.",
+ earthquake:"При толчках укройтесь под прочной мебелью, защитите голову и шею. Держитесь подальше от окон. Не пользуйтесь лифтом.",
+ unconscious:"Проверьте реакцию и дыхание. Позвоните 112 на громкой связи и следуйте инструкциям диспетчера. Если дыхания нет или оно ненормальное, начинайте СЛР по указаниям диспетчера.",
+ danger:"Постарайтесь уйти в безопасное место. Не вступайте в конфликт. Если вам угрожают, звоните 112.",
+ default:"Расскажите немного подробнее, что произошло. Если существует непосредственная угроза жизни или здоровью, не ждите ответа сайта — звоните 112."
+ }
+ },
+ kz:{
+ heading:"Көмек әрқашан жаныңызда.",
+ subtitle:"Не болғанын сипаттаңыз. SOS AI сізге қауіпсіз алғашқы әрекеттерді ұсынады.",
+ urgent:"Шұғыл көмек қажет пе?",
+ urgentText:"Уақыт жоғалтпаңыз. Төтенше қызметке қоңырау шалыңыз.",
+ assistant:"SOS AI көмекшісі",
+ question:"Не болды? Жағдайды сипаттаңыз:",
+ placeholder:"Не болғанын жазыңыз...",
+ send:"Жіберу",
+ welcome:"Сәлеметсіз бе! Мен SOS AI көмекшісімін. Жағдайды сипаттаңыз, мен алғашқы қауіпсіз әрекеттерді ұсынамын.",
+ disclaimer:"SOS AI ақпараттық көмек береді, бірақ төтенше қызметтер мен мамандарды алмастырмайды. Қауіп төнсе, 112 нөміріне қоңырау шалыңыз.",
+ error:"Дауысты тану мүмкін болмады. Қайталап көріңіз.",
+ answers:{
+ fire:"Ғимараттан дереу шығыңыз, лифтіні пайдаланбаңыз. Егер шығу жолы жабылса, есікті жауып, құтқарушыларға орналасқан жеріңізді хабарлаңыз. 112 нөміріне қоңырау шалыңыз.",
+ gas:"Жарықты және электр құрылғыларын қоспаңыз, от жақпаңыз. Қауіпсіз болса, ғимараттан шығып, сырттан 112 нөміріне қоңырау шалыңыз.",
+ accident:"Алдымен өз қауіпсіздігіңізді қамтамасыз етіңіз. 112 нөміріне қоңырау шалып, оқиға орнын және зардап шеккендер санын айтыңыз.",
+ earthquake:"Жер сілкінісі кезінде берік үстелдің астына жасырынып, басыңыз бен мойныңызды қорғаңыз. Терезелерден алыс болыңыз. Лифтіні пайдаланбаңыз.",
+ unconscious:"Адамның реакциясы мен тынысын тексеріңіз. 112 нөміріне қоңырау шалып, диспетчердің нұсқауларын орындаңыз.",
+ danger:"Қауіпсіз жерге кетуге тырысыңыз. Қақтығысқа түспеңіз. Қауіп төнсе, 112 нөміріне қоңырау шалыңыз.",
+ default:"Не болғанын толығырақ сипаттаңыз. Өмірге немесе денсаулыққа тікелей қауіп төнсе, сайттың жауабын күтпей, 112 нөміріне қоңырау шалыңыз."
+ }
+ }
+};
+
+function changeLang(){
+ const t=translations[language.value];
+ heading.textContent=t.heading;
+ subtitle.textContent=t.subtitle;
+ urgent.textContent=t.urgent;
+ urgentText.textContent=t.urgentText;
+ assistantTitle.textContent=t.assistant;
+ question.textContent=t.question;
+ userInput.placeholder=t.placeholder;
+ sendButton.textContent=t.send;
+ welcome.textContent=t.welcome;
+ disclaimer.textContent=t.disclaimer;
+ document.documentElement.lang=language.value;
+}
+
+function getAnswer(message){
+ const lang=language.value;
+ const a=translations[lang].answers;
+ const s=message.toLowerCase();
+
+ if(/пожар|горит|огонь|дым|өрт|түтін/.test(s))return a.fire;
+ if(/газ|запах газа|иіс газ/.test(s))return a.gas;
+ if(/дтп|авари|машин|жол апаты|көлік/.test(s))return a.accident;
+ if(/землетряс|трясе|земля тряс|жер сілкін/.test(s))return a.earthquake;
+ if(/без сознания|не дышит|обморок|есінен тан|тыныс алмай/.test(s))return a.unconscious;
+ if(/угрожают|преслед|нападают|насилие|қауіп төн|қорқытып/.test(s))return a.danger;
+ return a.default;
+}
+
+function sendMessage(){
+ const input=userInput.value.trim();
+ if(!input)return;
+
+ const chatBox=document.getElementById("chat");
+ const user=document.createElement("div");
+ user.className="message user";
+ user.textContent=input;
+ chatBox.appendChild(user);
+
+ const answer=document.createElement("div");
+ answer.className="message bot";
+ answer.textContent=getAnswer(input);
+ chatBox.appendChild(answer);
+
+ chatBox.scrollTop=chatBox.scrollHeight;
+ userInput.value="";
+}
+
+function voiceInput(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("Голосовой ввод не поддерживается этим браузером.");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang=language.value==="kz"?"kk-KZ":"ru-RU";
+ recognition.onresult=(e)=>{
+  userInput.value=e.results[0][0].transcript;
+  sendMessage();
+ };
+ recognition.onerror=()=>{
+  alert(translations[language.value].error);
+ };
+ recognition.start();
+}
+</script>
+</body>
+</html>
